@@ -40,19 +40,27 @@ Jogue sem login. Os jogadores e fotos ficam na memória da página. PNG e resumo
 | **Quadra (4)** | `4`, `8`, `12`, `16`, `20` ou `X` |
 | **Quina (5)** | `5`, `10`, `15`, `20`, `25` ou `X` |
 | **Sena (6)** | `6`, `12`, `18`, `24`, `30` ou `X` |
-| **Fula** | `10`, `15` (de boca) ou `X` |
+| **Full** | `10`, `15` (de boca) ou `X` |
 | **Seguida** | `20`, `25` (de boca) ou `X` |
 | **Quadrada** | `30`, `35` (de boca) ou `X` |
 | **General** | `40`, `50` (de boca) ou `X` |
 
 ---
 
-## Individual ou dupla
-
-Em **+ Jogador**, escolha **Individual** ou **Dupla**. Para uma dupla, preencha o segundo nome e escolha ou cadastre a primeira pessoa. A dupla compartilha a mesma tabela e soma. Toque no nome na folha para mudar a composição sem perder os pontos.
-
 ## Acesso público
 
 [Abra o Bozó](https://bozo.inspira.dev.br/) e jogue ou exporte sem login. A partida fica na memória da página. Para recuperar uma folha da versão anterior, use o mesmo navegador no mesmo domínio.
 
 Para guardar uma partida, escolha **Entrar para salvar**, autentique-se pelo Coletivo Inspira e toque em **Salvar versão** ao voltar. Cada salvamento cria uma nova versão. Em **Partidas**, escolha uma versão para continuar. Nomes e jogadas são salvos, mas fotos e perfis temporários ficam apenas na página e se perdem no redirecionamento. O login só fica disponível no endereço HTTPS oficial.
+
+## Equipes e ordem
+
+A folha começa vazia. Crie uma tabela e use **+ Pessoa na mesma tabela** para incluir até 32 pessoas com uma pontuação conjunta. Toque no retrato para editar. A primeira pessoa define a tinta e a letra dos pontos. Fotos ficam na página.
+
+Em **Ordem**, use as setas para mover tabelas e **Dar vez** para escolher quem começa. **Próximo** pula tabelas completas e inicia nova rodada ao passar pelo fim da fila. Consulte **Como jogar?** para as regras desta versão.
+
+## Compartilhar ao vivo
+
+Entre com a conta do Coletivo, crie uma tabela e escolha **Compartilhar ao vivo**. Quem receber o link ou colar o código em **Ver por código** pode consultar o placar sem entrar. O código dá acesso a nomes, jogadas e turnos por até quatro horas. As fotos e o e-mail da conta ficam de fora. O placar é consultado a cada quatro segundos na aba visível. **Encerrar** invalida o link.
+
+Só o titular envia alterações. Quando a sessão de edição expirar, entre novamente para continuar transmitindo. Salve versões para manter o histórico. A transmissão não substitui o salvamento.
