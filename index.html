@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#332218" />
+  <title>Bloco de Bozó — Marcador de Pontos</title>
+
+  <!-- Google Fonts: Marck Script, Caveat e Inter (única dependência externa) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&family=Marck+Script&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./assets/bozo.css" />
+</head>
+<body data-pen="blue">
+
+  <!-- Container principal com isolamento estrito de z-index -->
+  <div class="page-wrapper">
+
+    <!-- Barra superior compacta e responsiva -->
+    <header class="toolbar">
+      <div class="toolbar-top">
+        <div class="brand">
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+            <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"></circle>
+            <circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"></circle>
+            <circle cx="12" cy="12" r="1.2" fill="currentColor"></circle>
+            <circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"></circle>
+            <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"></circle>
+          </svg>
+          <span class="brand-title">Bloco de Bozó</span>
+        </div>
+
+        <!-- Seletor das 5 cores de caneta esferográfica -->
+        <div class="pen-picker" role="group" aria-label="Cor da caneta">
+          <button type="button" data-pen-choice="blue" title="Azul BIC" class="pen-btn pen-blue"></button>
+          <button type="button" data-pen-choice="black" title="Preta" class="pen-btn pen-black"></button>
+          <button type="button" data-pen-choice="red" title="Vermelha" class="pen-btn pen-red"></button>
+          <button type="button" data-pen-choice="green" title="Verde" class="pen-btn pen-green"></button>
+          <button type="button" data-pen-choice="graphite" title="Grafite" class="pen-btn pen-graphite"></button>
+        </div>
+      </div>
+
+      <!-- Botões de ação -->
+      <div class="toolbar-actions">
+        <button id="btnAddPlayer" type="button" class="tb-btn tb-btn-light">
+          <span>+ Jogador</span>
+        </button>
+
+        <button id="btnToggleGuide" type="button" aria-pressed="true" class="tb-btn tb-btn-ghost">
+          <span id="guideDot" class="guide-dot"></span>
+          <span>Gabarito</span>
+        </button>
+
+        <button id="btnShareTop" type="button" class="tb-btn tb-btn-green">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+            <polyline points="16 6 12 2 8 6"></polyline>
+            <line x1="12" y1="2" x2="12" y2="15"></line>
+          </svg>
+          <span>Finalizar</span>
+        </button>
+
+        <button id="btnClearSheet" type="button" class="tb-btn tb-btn-red">
+          <span>Nova Folha</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Folha de Papel do Bloco de Notas -->
+    <main class="notepad-stack">
+      <div id="notepadSheet" class="notepad-sheet show-guide">
+        <div class="notepad-torn-top"></div>
+
+        <div class="sheet-header">
+          <div class="sheet-header-left">
+            <span class="sheet-title">NOTAS · BOZÓ</span>
+            <span id="gameCompleteBadge" class="complete-badge hidden">Partida completa!</span>
+          </div>
+          <span class="sheet-subtitle">Toque nas casas para marcar ou na foto para editar</span>
+        </div>
+
+        <section id="playersContainer" class="players-grid">
+          <!-- Renderizado via JavaScript -->
+        </section>
+
+        <footer class="sheet-footer">
+          <span class="sheet-footer-note">Salvo automaticamente neste aparelho</span>
+          <button id="btnShareBottom" type="button" class="btn-primary-dark">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            Finalizar &amp; Compartilhar Placar
+          </button>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- Input de arquivo oculto para upload/câmera de foto -->
+  <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
+
+  <!-- =====================================================================
+       MODAIS — TODOS FILHOS DIRETOS DO <body> (z-index: 99999)
+       ===================================================================== -->
+
+  <!-- 1. Modal Seletor Obrigatório de Pontuação (ZERO TECLADO) -->
+  <div id="scoreModal" class="app-modal is-bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="scoreModalTitle">
+    <div class="sheet-panel">
+      <div class="sheet-handle"></div>
+      <div class="modal-header">
+        <div>
+          <h2 id="scoreModalTitle" class="modal-title"></h2>
+          <p id="scoreModalHint" class="modal-subtitle"></p>
+        </div>
+        <button id="btnCloseScoreModal" type="button" aria-label="Fechar" class="modal-close-btn">×</button>
+      </div>
+
+      <div id="scoreOptionsGrid" class="score-options-grid"></div>
+
+      <button id="btnClearCell" type="button" class="btn btn-secondary btn-full">
+        Limpar casa (deixar em branco)
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. Modal Adicionar Jogador (Histórico Salvo + Criar Novo) -->
+  <div id="addPlayerModal" class="app-modal" role="dialog" aria-modal="true" aria-labelledby="addPlayerModalTitle">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="addPlayerModalTitle" class="modal-title">Adicionar Jogador</h2>
+          <p class="modal-subtitle">Escolha alguém do histórico ou cadastre uma nova pessoa</p>
+        </div>
+        <button id="btnCloseAddPlayerModal" type="button" aria-label="Fechar" class="modal-close-btn">×</button>
+      </div>
+
+      <!-- Seção 1: Jogadores Salvos -->
+      <div class="section-head">
+        <span class="section-label">Jogadores Salvos</span>
+        <button id="btnToggleManageRoster" type="button" class="link-btn hidden">Gerenciar</button>
+      </div>
+
+      <div id="rosterListContainer"></div>
+
+      <div class="divider"></div>
+
+      <!-- Seção 2: Criar Novo Jogador -->
+      <div id="newPlayerToggleWrap">
+        <button id="btnShowNewPlayerForm" type="button" class="btn btn-dark btn-full">
+          + Criar Novo Jogador
+        </button>
+      </div>
+
+      <div id="newPlayerFormWrap" class="hidden">
+        <div class="section-head">
+          <span class="section-label">Novo Jogador</span>
+          <button id="btnCancelNewPlayerForm" type="button" class="link-btn">Cancelar</button>
+        </div>
+
+        <div class="avatar-upload-row">
+          <div id="newPlayerAvatarPreview" class="avatar-preview-lg">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+          </div>
+          <div class="btn-stack" style="flex:1;">
+            <button id="btnChooseNewAvatar" type="button" class="btn btn-outline btn-sm">
+              Escolher / Tirar Foto
+            </button>
+            <button id="btnRemoveNewAvatar" type="button" class="btn btn-danger-soft btn-sm hidden">
+              Remover Foto
+            </button>
+          </div>
+        </div>
+
+        <label for="newPlayerNameInput" class="field-label">Nome ou Apelido</label>
+        <input
+          id="newPlayerNameInput"
+          type="text"
+          maxlength="14"
+          placeholder="Ex: Ana, Pedro, F..."
+          class="text-input"
+        />
+
+        <button id="btnSaveNewPlayer" type="button" class="btn btn-success btn-full">
+          Salvar e Adicionar à Folha
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Modal Editar Jogador da Folha (Nome, Foto ou Trocar pelo Histórico) -->
+  <div id="playerEditModal" class="app-modal" role="dialog" aria-modal="true" aria-labelledby="playerEditTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="playerEditTitle" class="modal-title">Editar Jogador</h2>
+          <p class="modal-subtitle">Alterações são salvas no seu histórico</p>
+        </div>
+        <button id="btnClosePlayerEdit" type="button" aria-label="Fechar" class="modal-close-btn">×</button>
+      </div>
+
+      <div class="avatar-upload-row">
+        <div id="playerEditAvatarPreview" class="avatar-preview-lg"></div>
+        <div class="btn-stack" style="flex:1;">
+          <button id="btnChooseEditAvatar" type="button" class="btn btn-dark btn-sm">
+            Escolher / Tirar Foto
+          </button>
+          <button id="btnRemoveEditAvatar" type="button" class="btn btn-danger-soft btn-sm hidden">
+            Remover Foto
+          </button>
+        </div>
+      </div>
+
+      <label for="playerEditNameInput" class="field-label">Nome ou Inicial</label>
+      <input
+        id="playerEditNameInput"
+        type="text"
+        maxlength="14"
+        placeholder="Ex: F, João, Ana..."
+        class="text-input"
+      />
+
+      <button id="btnSavePlayerEdit" type="button" class="btn btn-success btn-full">
+        Salvar Alterações
+      </button>
+
+      <!-- Atalho para trocar esta coluna por alguém do histórico -->
+      <div id="editSwapSection" class="hidden">
+        <div class="divider"></div>
+        <div class="section-head">
+          <span class="section-label">Ou trocar por alguém salvo</span>
+        </div>
+        <div id="editSwapRosterList" class="roster-grid" style="margin-bottom:0;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Modal Confirmar Exclusão de Jogador da Folha -->
+  <div id="confirmDeletePlayerModal" class="app-modal" role="dialog" aria-modal="true" aria-labelledby="confirmDeletePlayerTitle">
+    <div class="modal-card">
+      <h2 id="confirmDeletePlayerTitle" class="modal-title" style="margin-bottom:8px;"></h2>
+      <p id="confirmDeletePlayerDesc" style="font-size:0.86rem; color:var(--ui-muted); line-height:1.5; margin:0 0 18px;"></p>
+      <div class="btn-row-2">
+        <button id="btnCancelDeletePlayer" type="button" class="btn btn-outline">Cancelar</button>
+        <button id="btnConfirmDeletePlayer" type="button" class="btn btn-danger">Excluir Placar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Modal Confirmar Exclusão de Perfil do Histórico -->
+  <div id="confirmDeleteRosterModal" class="app-modal" role="dialog" aria-modal="true" aria-labelledby="confirmDeleteRosterTitle">
+    <div class="modal-card">
+      <h2 id="confirmDeleteRosterTitle" class="modal-title" style="margin-bottom:8px;">Remover do Histórico?</h2>
+      <p id="confirmDeleteRosterDesc" style="font-size:0.86rem; color:var(--ui-muted); line-height:1.5; margin:0 0 18px;"></p>
+      <div class="btn-row-2">
+        <button id="btnCancelDeleteRoster" type="button" class="btn btn-outline">Cancelar</button>
+        <button id="btnConfirmDeleteRoster" type="button" class="btn btn-danger">Apagar Perfil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Modal Confirmar Nova Folha -->
+  <div id="confirmSheetModal" class="app-modal" role="dialog" aria-modal="true" aria-labelledby="confirmSheetTitle">
+    <div class="modal-card">
+      <h2 id="confirmSheetTitle" class="modal-title" style="margin-bottom:8px;">Começar Nova Folha?</h2>
+      <p style="font-size:0.86rem; color:var(--ui-muted); line-height:1.5; margin:0 0 18px;">
+        Apague apenas as pontuações mantendo os jogadores atuais, ou limpe a folha inteira (seu histórico de jogadores salvos será mantido).
+      </p>
+      <div class="btn-stack">
+        <button id="btnConfirmClearPoints" type="button" class="btn btn-danger btn-full">
+          Apagar Pontos (Manter Jogadores)
+        </button>
+        <div class="btn-row-2">
+          <button id="btnConfirmResetSheet" type="button" class="btn btn-secondary">Resetar Folha</button>
+          <button id="btnCancelClearSheet" type="button" class="btn btn-outline">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Modal Placar Final & Compartilhamento (PNG 2x Retina) -->
+  <div id="shareModal" class="app-modal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h2 id="shareModalTitle" class="modal-title">Placar Final</h2>
+        <button id="btnCloseShareModal" type="button" aria-label="Fechar" class="modal-close-btn">×</button>
+      </div>
+
+      <div class="share-preview-box">
+        <img id="sharePreviewImg" alt="Pré-visualização do placar de Bozó" />
+      </div>
+
+      <div class="btn-stack">
+        <div class="btn-row-2">
+          <button id="btnNativeShare" type="button" class="btn btn-success">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+              <polyline points="16 6 12 2 8 6"></polyline>
+              <line x1="12" y1="2" x2="12" y2="15"></line>
+            </svg>
+            Compartilhar
+          </button>
+          <button id="btnDownloadPng" type="button" class="btn btn-dark">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Baixar PNG
+          </button>
+        </div>
+
+        <button id="btnCopySummary" type="button" class="btn btn-secondary btn-full">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          Copiar Resumo (WhatsApp)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de feedback -->
+  <div id="appToast" class="app-toast" role="status" aria-live="polite"></div>
+
+  <script src="./assets/bozo.js"></script>
+</body>
+</html>
