@@ -20,11 +20,9 @@ No Bozó não existe pontuação aleatória: cada casa aceita apenas valores fix
 - Ao tocar em uma casa, abre um painel apenas com os valores válidos daquela jogada (incluindo opções normais e **"de boca"**), além de `X` para riscar e `Limpar`.
 - A soma de cada coluna atualiza em tempo real, com destaque de coroa para quem está na liderança.
 
-### Jogadores com foto e histórico local
-- **Avatar circular e nome:** cada jogador pode ter nome editável e uma foto redonda ao lado, tirada na hora ou escolhida da galeria. A imagem é recortada e otimizada automaticamente no navegador (180x180) e salva localmente.
-- **Histórico de jogadores (`bozo_player_roster_v1`):** depois que você cadastra nome e foto de alguém, o perfil fica salvo no dispositivo. Nas próximas partidas, ao tocar em `+ Jogador`, basta escolher a pessoa na lista com um toque, sem recadastrar tudo do zero.
-- **Controle da lista:** jogadores que já entraram na folha aparecem sinalizados com o selo `"Na folha"`, e o modo `"Gerenciar"` permite apagar perfis antigos do histórico.
-- **Proteção contra cliques acidentais:** excluir um jogador da partida pede confirmação (e mantém o perfil salvo no histórico), assim como iniciar uma **Nova Folha** (que zera os pontos, mantendo os jogadores na mesa).
+### Partidas e jogadores
+
+Jogue sem login. Os jogadores e fotos ficam na memória da página. PNG e resumo continuam públicos. A opção de recuperar uma folha da versão anterior lê o armazenamento do mesmo navegador e domínio sem alterar o original.
 
 ### Finalização e compartilhamento em imagem
 - **Exportação em PNG (alta resolução 2x):** ao encerrar a partida, o app renderiza a folha inteira em um `<canvas>` puro e gera uma imagem pronta para mandar no grupo.
@@ -49,18 +47,12 @@ No Bozó não existe pontuação aleatória: cada casa aceita apenas valores fix
 
 ---
 
-## Como usar
+## Individual ou dupla
 
-[Abra o marcador](https://coletivo-inspira.github.io/bozo/) e adicione os jogadores. Toque em uma casa para marcar pontos ou um X. Use o menu de compartilhamento para gerar o PNG ou copiar o resumo.
+Em **+ Jogador**, escolha **Individual** ou **Dupla**. Para uma dupla, preencha o segundo nome e escolha ou cadastre a primeira pessoa. A dupla compartilha a mesma tabela e soma. Toque no nome na folha para mudar a composição sem perder os pontos.
 
-Uma pessoa controla o placar no celular. Nomes, fotos e jogadas ficam no armazenamento local do navegador. Para retomar, use o mesmo endereço, navegador e aparelho. Limpar os dados do site apaga as partidas e perfis. As fontes são carregadas do Google Fonts.
+## Acesso público
 
-## Desenvolvimento
+O jogo e a exportação funcionam sem login. Enquanto o login estiver indisponível, exporte o resultado antes de sair. A partida em andamento fica na memória da página. Para recuperar a folha da versão anterior, use o mesmo navegador no mesmo domínio.
 
-Abra index.html em um servidor estático na raiz do projeto. Não há compilação. O arquivo assets/bozo.css define o papel e os controles. O arquivo assets/bozo.js contém regras, persistência e exportação.
-
-Para verificar uma alteração, adicione dois jogadores, marque pontos e um X, recarregue e compare os totais com o resumo e a imagem. Verifique também se limpar pontos preserva os jogadores.
-
-## Publicação
-
-O GitHub Pages serve a raiz da branch main. Mantenha os caminhos relativos para que os arquivos carreguem em /bozo/.
+A integração com o Coletivo Auth Kit usa apenas o adaptador de navegador para SSO direto. O salvamento por conta permanece desativado até a validação do retorno HTTPS. Quando habilitado, cada salvamento manual criará uma versão independente da partida. Nomes e jogadas farão parte da versão. Fotos não serão enviadas.

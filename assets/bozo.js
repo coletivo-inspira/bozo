@@ -1,93 +1,3 @@
-/* =====================================================================
-   CONFIGURAÇÃO OFICIAL DAS 10 JOGADAS DO BOZÓ
-   ===================================================================== */
-const BOZO_CELLS = [
-  // Linha 1: Ás | Fula | Quadra
-  {
-    key: 'as', name: 'Ás (1)', guide: 'Ás', tip: 'Soma dos dados com face 1',
-    options: [
-      { label: 'X', value: 'X', isCross: true },
-      { label: '1', value: '1' }, { label: '2', value: '2' },
-      { label: '3', value: '3' }, { label: '4', value: '4' }, { label: '5', value: '5' }
-    ]
-  },
-  {
-    key: 'fula', name: 'Fula', guide: 'Fula', tip: 'Trinca + par (Full House)',
-    options: [
-      { label: 'X', value: 'X', isCross: true },
-      { label: '10', value: '10' },
-      { label: '15', value: '15', sub: 'de boca' }
-    ]
-  },
-  {
-    key: 'quadra4', name: 'Quadra (4)', guide: 'Quadra', tip: 'Soma dos dados com face 4',
-    options: [
-      { label: 'X', value: 'X', isCross: true },
-      { label: '4', value: '4' }, { label: '8', value: '8' },
-      { label: '12', value: '12' }, { label: '16', value: '16' }, { label: '20', value: '20' }
-    ]
-  },
-  // Linha 2: Duque | Seguida | Quina
-  {
-    key: 'duque', name: 'Duque (2)', guide: 'Duque', tip: 'Soma dos dados com face 2',
-    options: [
-      { label: 'X', value: 'X', isCross: true },
-      { label: '2', value: '2' }, { label: '4', value: '4' },
-      { label: '6', value: '6' }, { label: '8', value: '8' }, { label: '10', value: '10' }
-    ]
-  },
-  {
-    key: 'seguida', name: 'Seguida', guide: 'Seguida', tip: 'Sequência 1-2-3-4-5 ou 2-3-4-5-6',
-    options: [
-      { label: 'X', value: 'X', isCross: true },
-      { label: '20', value: '20' },
-      { label: '25', value: '25', sub: 'de boca' }
-    ]
-  },
-  {
-    key: 'quina5', name: 'Quina (5)', guide: 'Quina', tip: 'Soma dos dados com face 5',
-    options: [
-      { label: 'X', value: 'X', isCross: true },
-      { label: '5', value: '5' }, { label: '10', value: '10' },
-      { label: '15', value: '15' }, { label: '20', value: '20' }, { label: '25', value: '25' }
-    ]
-  },
-  // Linha 3: Terno | Quadrada | Sena
-  {
-    key: 'terno', name: 'Terno (3)', guide: 'Terno', tip: 'Soma dos dados com face 3',
-    options: [
-      { label: 'X', value: 'X', isCross: true },
-      { label: '3', value: '3' }, { label: '6', value: '6' },
-      { label: '9', value: '9' }, { label: '12', value: '12' }, { label: '15', value: '15' }
-    ]
-  },
-  {
-    key: 'quadrada', name: 'Quadrada', guide: 'Quadrada', tip: 'Quatro dados iguais',
-    options: [
-      { label: 'X', value: 'X', isCross: true },
-      { label: '30', value: '30' },
-      { label: '35', value: '35', sub: 'de boca' }
-    ]
-  },
-  {
-    key: 'sena6', name: 'Sena (6)', guide: 'Sena', tip: 'Soma dos dados com face 6',
-    options: [
-      { label: 'X', value: 'X', isCross: true },
-      { label: '6', value: '6' }, { label: '12', value: '12' },
-      { label: '18', value: '18' }, { label: '24', value: '24' }, { label: '30', value: '30' }
-    ]
-  },
-  // 10ª Casa: General
-  {
-    key: 'general', name: 'General', guide: 'General', tip: 'Cinco dados iguais!',
-    options: [
-      { label: 'X', value: 'X', isCross: true },
-      { label: '40', value: '40' },
-      { label: '50', value: '50', sub: 'de boca' }
-    ]
-  }
-];
-
 const PEN_PALETTE = {
   blue:     '#1a47a8',
   black:    '#1e1e1e',
@@ -96,8 +6,6 @@ const PEN_PALETTE = {
   graphite: '#4a4a4a'
 };
 
-const SHEET_STORAGE_KEY = 'bloco_de_bozo_sheet_v4';
-const ROSTER_STORAGE_KEY = 'bozo_player_roster_v1';
 
 /* =====================================================================
    ESTADO DA APLICAÇÃO & HISTÓRICO DE JOGADORES (ROSTER)
@@ -120,11 +28,11 @@ function uid(prefix) {
   return prefix + '_' + Math.random().toString(36).slice(2, 9);
 }
 
-function createSheetPlayer({ name = 'J1', avatar = null, profileId = null } = {}) {
+function createSheetPlayer({ name = 'J1', partner = '', avatar = null, profileId = null } = {}) {
   return {
     id: uid('col'),
     profileId,
-    name,
+    name, partner,
     avatar,
     scores: {}
   };
@@ -145,66 +53,8 @@ function isGenericDefaultName(name) {
   return /^J\d+$/i.test((name || '').trim());
 }
 
-function loadAllData() {
-  // 1. Carrega histórico de jogadores salvos
-  try {
-    const rawRoster = localStorage.getItem(ROSTER_STORAGE_KEY);
-    if (rawRoster) {
-      const parsed = JSON.parse(rawRoster);
-      if (Array.isArray(parsed)) {
-        roster = parsed
-          .filter((p) => p && typeof p.name === 'string' && p.name.trim())
-          .map((p) => ({
-            id: p.id || uid('prof'),
-            name: p.name.trim(),
-            avatar: p.avatar || null
-          }));
-      }
-    }
-  } catch (err) {
-    console.error('Erro ao carregar histórico de jogadores:', err);
-  }
-
-  // 2. Carrega folha atual
-  try {
-    const rawSheet = localStorage.getItem(SHEET_STORAGE_KEY);
-    if (rawSheet) {
-      const parsed = JSON.parse(rawSheet);
-      if (parsed && Array.isArray(parsed.players)) {
-        state = {
-          penColor: PEN_PALETTE[parsed.penColor] ? parsed.penColor : 'blue',
-          showGuide: typeof parsed.showGuide === 'boolean' ? parsed.showGuide : true,
-          players: parsed.players.map((p) => ({
-            id: p.id || uid('col'),
-            profileId: p.profileId || null,
-            name: typeof p.name === 'string' && p.name.trim() ? p.name.trim() : 'J',
-            avatar: p.avatar || null,
-            scores: p.scores && typeof p.scores === 'object' ? p.scores : {}
-          }))
-        };
-      }
-    }
-  } catch (err) {
-    console.error('Erro ao carregar folha:', err);
-  }
-}
-
 function saveSheetState() {
-  try {
-    localStorage.setItem(SHEET_STORAGE_KEY, JSON.stringify(state));
-  } catch (err) {
-    console.error('Erro ao salvar folha:', err);
-    showToast('Armazenamento cheio. Tente fotos menores.');
-  }
-}
-
-function saveRoster() {
-  try {
-    localStorage.setItem(ROSTER_STORAGE_KEY, JSON.stringify(roster));
-  } catch (err) {
-    console.error('Erro ao salvar histórico:', err);
-    showToast('Armazenamento cheio ao salvar histórico.');
-  }
+  account.changed();
 }
 
 /**
@@ -221,7 +71,6 @@ function syncPlayerToRoster(sheetPlayer) {
     if (existing) {
       existing.name = cleanName || existing.name;
       existing.avatar = sheetPlayer.avatar || null;
-      saveRoster();
       return;
     }
   }
@@ -234,7 +83,6 @@ function syncPlayerToRoster(sheetPlayer) {
   };
   roster.push(newProfile);
   sheetPlayer.profileId = newProfile.id;
-  saveRoster();
 }
 
 function showToast(msg) {
@@ -338,7 +186,7 @@ function renderPlayers(poppedCellKey = null, poppedPlayerId = null) {
       <div class="empty-sheet-state">
         <h3 class="empty-sheet-title">Folha em branco</h3>
         <p class="empty-sheet-desc">
-          Adicione jogadores do seu histórico salvo ou cadastre novas pessoas para começar a partida.
+          Adicione jogadores do seu histórico desta aba ou cadastre novas pessoas para começar a partida.
         </p>
         <button id="btnEmptyAddPlayer" type="button" class="btn btn-dark btn-full">
           + Adicionar Jogador
@@ -364,7 +212,7 @@ function renderPlayers(poppedCellKey = null, poppedPlayerId = null) {
            <path d="M 25 3 C 38 2.5, 47 11.5, 47 25 C 47 38.5, 37.5 47.5, 24.5 47 C 11.5 46.5, 3 37.5, 3.5 24.5 C 4 12, 13 3.5, 27 3.2"
                  stroke="var(--pen-stroke)" stroke-width="1.8" stroke-linecap="round" />
          </svg>
-         <img src="${player.avatar}" alt="${escapeHtml(player.name)}" class="avatar-img" />`
+         <img src="${player.avatar}" alt="${escapeHtml(tableName(player))}" class="avatar-img" />`
       : `<svg style="position:absolute;inset:0;width:44px;height:44px;pointer-events:none;" viewBox="0 0 44 44" fill="none">
            <circle cx="22" cy="22" r="20" stroke="var(--pen-faint)" stroke-width="1.6" stroke-dasharray="4 3" />
          </svg>
@@ -378,7 +226,7 @@ function renderPlayers(poppedCellKey = null, poppedPlayerId = null) {
         <button
           type="button"
           data-edit-player="${player.id}"
-          title="Editar foto e nome de ${escapeHtml(player.name)}"
+          title="Editar foto e nome de ${escapeHtml(tableName(player))}"
           class="avatar-btn"
         >${avatarInner}</button>
 
@@ -386,14 +234,14 @@ function renderPlayers(poppedCellKey = null, poppedPlayerId = null) {
           type="button"
           data-edit-player="${player.id}"
           title="Toque para editar nome ou foto"
-          class="player-name-btn tilt-${pIdx % 6}"
-        >${escapeHtml(player.name)}</button>
+          class="player-name-btn ${player.partner ? 'duo' : ''} tilt-${pIdx % 6}"
+        >${escapeHtml(tableName(player))}</button>
 
         <button
           type="button"
           data-remove-player="${player.id}"
-          title="Excluir placar de ${escapeHtml(player.name)}"
-          aria-label="Excluir placar de ${escapeHtml(player.name)}"
+          title="Excluir placar de ${escapeHtml(tableName(player))}"
+          aria-label="Excluir placar de ${escapeHtml(tableName(player))}"
           class="remove-player-btn"
         >×</button>
       </div>
@@ -427,7 +275,7 @@ function renderPlayers(poppedCellKey = null, poppedPlayerId = null) {
                     type="button"
                     data-score-player="${player.id}"
                     data-score-cell="${cell.key}"
-                    aria-label="${escapeHtml(player.name)} - ${cell.name}: ${val || 'vazio'}"
+                    aria-label="${escapeHtml(tableName(player))} - ${cell.name}: ${val || 'vazio'}"
                     class="bozo-cell-btn ${isCrossed ? 'is-crossed' : ''}"
                   >
                     ${
@@ -456,7 +304,7 @@ function renderPlayers(poppedCellKey = null, poppedPlayerId = null) {
             type="button"
             data-score-player="${player.id}"
             data-score-cell="${generalCell.key}"
-            aria-label="${escapeHtml(player.name)} - General: ${genVal || 'vazio'}"
+            aria-label="${escapeHtml(tableName(player))} - General: ${genVal || 'vazio'}"
             class="bozo-cell-btn ${genCrossed ? 'is-crossed' : ''}"
           >
             ${
@@ -545,7 +393,7 @@ function openScoreModal(playerId, cellKey) {
   activeScoreTarget = { playerId, cellKey };
   const currentVal = player.scores[cellKey] || '';
 
-  document.getElementById('scoreModalTitle').textContent = `${cellDef.name} — ${player.name}`;
+  document.getElementById('scoreModalTitle').textContent = `${cellDef.name} — ${tableName(player)}`;
   document.getElementById('scoreModalHint').textContent = cellDef.tip;
 
   const grid = document.getElementById('scoreOptionsGrid');
@@ -623,7 +471,10 @@ function renderRosterInAddModal() {
 
     if (!isManagingRoster && !isOnSheet) {
       card.addEventListener('click', () => {
+        const partner = partnerForTable();
+        if (partner === null) return;
         state.players.push(createSheetPlayer({
+          partner,
           name: profile.name,
           avatar: profile.avatar,
           profileId: profile.id
@@ -659,7 +510,20 @@ function resetNewPlayerForm() {
   document.getElementById('newPlayerToggleWrap').classList.remove('hidden');
 }
 
+function partnerForTable() {
+  if (!document.getElementById('pair').checked) return '';
+  const input = document.getElementById('partner');
+  if (input.value.trim()) return input.value.trim();
+  showToast('Digite o nome da segunda pessoa.');
+  input.focus();
+  return null;
+}
+
 function openAddPlayerModal() {
+  document.getElementById('single').checked = true;
+  document.getElementById('partnerWrap').hidden = true;
+  document.getElementById('partner').value = '';
+  document.getElementById('knownNames').replaceChildren(...roster.map(p => new Option(p.name,p.name)));
   isManagingRoster = false;
   resetNewPlayerForm();
   renderRosterInAddModal();
@@ -698,6 +562,7 @@ function openPlayerEditModal(playerId) {
   activeEditPlayerId = playerId;
 
   document.getElementById('playerEditNameInput').value = player.name;
+  document.getElementById('editPartner').value = player.partner || '';
   renderAvatarPreviewBox('playerEditAvatarPreview', 'btnRemoveEditAvatar', player.avatar);
 
   // Mostra jogadores do histórico que não estão na folha para troca rápida
@@ -795,7 +660,7 @@ function openConfirmDeletePlayerModal(playerId) {
   pendingDeletePlayerId = playerId;
 
   const hasProfile = Boolean(player.profileId && roster.some((r) => r.id === player.profileId));
-  document.getElementById('confirmDeletePlayerTitle').textContent = `Excluir placar de ${player.name}?`;
+  document.getElementById('confirmDeletePlayerTitle').textContent = `Excluir placar de ${tableName(player)}?`;
   document.getElementById('confirmDeletePlayerDesc').textContent = hasProfile
     ? 'Deseja excluir mesmo o placar desse jogador desta folha? O perfil salvo (nome e foto) continuará no seu histórico de jogadores.'
     : 'Deseja excluir mesmo o placar desse jogador desta folha? Todas as pontuações anotadas nesta coluna serão apagadas.';
@@ -829,7 +694,7 @@ function loadImageAsync(src) {
 
 function getWinnersSummary() {
   const ranked = [...state.players]
-    .map((p) => ({ name: p.name, total: calculateTotal(p) }))
+    .map((p) => ({ name: tableName(p), total: calculateTotal(p) }))
     .sort((a, b) => b.total - a.total);
   const topScore = ranked.length ? ranked[0].total : 0;
   const winners = topScore > 0 ? ranked.filter((r) => r.total === topScore) : [];
@@ -947,13 +812,13 @@ async function generateScoreboardPng() {
       ctx.font = '400 34px "Marck Script", "Caveat", cursive';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(player.name.slice(0, 14), avatarX + avatarR + 14, nameY + 2);
+      ctx.fillText(tableName(player), avatarX + avatarR + 14, nameY + 2, 156);
     } else {
       ctx.fillStyle = penColor;
       ctx.font = '400 36px "Marck Script", "Caveat", cursive';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(player.name.slice(0, 14), cx, nameY + 2);
+      ctx.fillText(tableName(player), cx, nameY + 2, 210);
     }
 
     // Grade Bozó com "U"
@@ -1073,16 +938,16 @@ async function generateScoreboardPng() {
   if (winners.length === 1) {
     ctx.fillStyle = '#92400e';
     ctx.font = '700 22px "Caveat", cursive';
-    ctx.fillText(`Vencedor: ${winners[0].name} — ${topScore} pts`, logicalW / 2, logicalH - 28);
+    ctx.fillText(`Vencedor: ${winners[0].name} — ${topScore} pts`, logicalW / 2, logicalH - 28, logicalW - 30);
   } else if (winners.length > 1) {
     const names = winners.map((w) => w.name).join(' & ');
     ctx.fillStyle = '#92400e';
     ctx.font = '700 22px "Caveat", cursive';
-    ctx.fillText(`Empate: ${names} — ${topScore} pts`, logicalW / 2, logicalH - 28);
+    ctx.fillText(`Empate: ${names} — ${topScore} pts`, logicalW / 2, logicalH - 28, logicalW - 30);
   } else {
     ctx.fillStyle = '#8b7e6d';
     ctx.font = '600 18px "Caveat", cursive';
-    ctx.fillText('Bloco de Bozó', logicalW / 2, logicalH - 28);
+    ctx.fillText('Bloco de Bozó', logicalW / 2, logicalH - 28, logicalW - 30);
   }
 
   lastGeneratedDataUrl = canvas.toDataURL('image/png');
@@ -1130,7 +995,14 @@ function copyTextSummary() {
    INICIALIZAÇÃO & EVENTOS GLOBAIS
    ===================================================================== */
 function initApp() {
-  loadAllData();
+  account.start();
+  for (const id of ['single','pair']) {
+    document.getElementById(id).onchange = () => {
+      const pair = document.getElementById('pair').checked;
+      document.getElementById('partnerWrap').hidden = !pair;
+      if (pair) document.getElementById('partner').focus();
+    };
+  }
   applyPenTheme();
   renderPlayers();
   applyGuideTheme();
@@ -1174,23 +1046,24 @@ function initApp() {
       document.getElementById('newPlayerNameInput').focus();
       return;
     }
+    const partner = partnerForTable();
+    if (partner === null) return;
     const profile = {
       id: uid('prof'),
       name,
       avatar: newPlayerDraftAvatar || null
     };
     roster.push(profile);
-    saveRoster();
 
     state.players.push(createSheetPlayer({
-      name: profile.name,
+      partner, name: profile.name,
       avatar: profile.avatar,
       profileId: profile.id
     }));
     saveSheetState();
     renderPlayers();
     closeModal('addPlayerModal');
-    showToast(`${profile.name} salvo e adicionado!`);
+    showToast(`${profile.name} adicionado!`);
   });
 
   document.getElementById('newPlayerNameInput').addEventListener('keydown', (e) => {
@@ -1212,6 +1085,7 @@ function initApp() {
   document.getElementById('btnCancelClearSheet').addEventListener('click', () => closeModal('confirmSheetModal'));
 
   document.getElementById('btnConfirmClearPoints').addEventListener('click', () => {
+    account.newGame();
     state.players.forEach((p) => { p.scores = {}; });
     saveSheetState();
     renderPlayers();
@@ -1220,6 +1094,7 @@ function initApp() {
   });
 
   document.getElementById('btnConfirmResetSheet').addEventListener('click', () => {
+    account.newGame();
     state = getDefaultSheetState();
     saveSheetState();
     applyPenTheme();
@@ -1261,6 +1136,7 @@ function initApp() {
     const inputVal = document.getElementById('playerEditNameInput').value.trim();
     if (p) {
       p.name = inputVal || 'J';
+      p.partner = document.getElementById('editPartner').value.trim();
       syncPlayerToRoster(p);
       saveSheetState();
       renderPlayers();
@@ -1317,7 +1193,6 @@ function initApp() {
       if (p.profileId === pendingDeleteRosterId) p.profileId = null;
     });
     pendingDeleteRosterId = null;
-    saveRoster();
     saveSheetState();
     renderRosterInAddModal();
     closeModal('confirmDeleteRosterModal');
