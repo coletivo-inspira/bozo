@@ -53,6 +53,6 @@ Em **+ Jogador**, escolha **Individual** ou **Dupla**. Para uma dupla, preencha 
 
 ## Acesso público
 
-O jogo e a exportação funcionam sem login. Enquanto o login estiver indisponível, exporte o resultado antes de sair. A partida em andamento fica na memória da página. Para recuperar a folha da versão anterior, use o mesmo navegador no mesmo domínio.
+[Abra o Bozó](https://bozo.inspira.dev.br/) e jogue ou exporte sem login. A partida fica na memória da página. Para recuperar uma folha da versão anterior, use o mesmo navegador no mesmo domínio.
 
-A integração com o Coletivo Auth Kit usa apenas o adaptador de navegador para SSO direto. O salvamento por conta permanece desativado até a validação do retorno HTTPS. Quando habilitado, cada salvamento manual criará uma versão independente da partida. Nomes e jogadas farão parte da versão. Fotos não serão enviadas.
+Para guardar uma partida, escolha **Entrar para salvar**, autentique-se pelo Coletivo Inspira e toque em **Salvar versão** ao voltar. Cada salvamento cria uma nova versão. Em **Partidas**, escolha uma versão para continuar. Nomes e jogadas são salvos, mas fotos e perfis temporários ficam apenas na página e se perdem no redirecionamento. O login só fica disponível no endereço HTTPS oficial.
