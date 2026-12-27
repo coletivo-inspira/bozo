@@ -1,6 +1,5 @@
-// Ativar apenas depois do cadastro, da homologação do domínio e da API.
 const bozoConfig = {
-  enabled: false,
+  enabled: true,
   mode: 'coletivo-sso', projectId: 'bozo',
   gatewayUrl: 'https://auth.inspira.dev.br/',
   redirectUri: 'https://bozo.inspira.dev.br/',
