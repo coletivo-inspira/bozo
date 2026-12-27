@@ -1358,3 +1358,22 @@ button { touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+.account {
+  border-top: 1px solid #ffffff30;
+  padding-top: 10px;
+  font-size: .84rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.account [hidden] { display: none; }
+.account > div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.account .tb-btn { padding-inline: 12px; white-space: normal; }
+.account button:disabled { opacity: .65; cursor: progress; }
+#versions { max-height: 36dvh; overflow: auto; }
+#versions button { width: 100%; justify-content: start; text-align: left; }
+.mode { display: flex; gap: 8px; border: 0; margin: 0 0 12px; padding: 0; }
+.mode label { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid #c9bda9; border-radius: 12px; cursor: pointer; }
+.mode label:has(:checked) { background: var(--pen-soft-bg); border-color: var(--pen-color); color: var(--pen-color); }
+.mode input { accent-color: var(--pen-color); }
+.player-name-btn.duo { white-space: normal; overflow-wrap: anywhere; font: 700 1.3rem/1.04 Caveat, cursive; }
+#partnerWrap { margin-bottom: 12px; }
