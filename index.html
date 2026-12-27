@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#332218" />
+  <meta name="referrer" content="no-referrer" />
   <title>Bloco de Bozó — Marcador de Pontos</title>
 
   <!-- Google Fonts: Marck Script, Caveat e Inter (única dependência externa) -->
@@ -70,6 +71,16 @@
           <span>Nova Folha</span>
         </button>
       </div>
+      <section class="account" aria-label="Partidas">
+        <span role="status" id="accountStatus">Jogo livre · Sem salvamento automático</span>
+        <div>
+          <button type="button" class="tb-btn tb-btn-light" id="saveGame">Entrar para salvar</button>
+          <button type="button" class="tb-btn tb-btn-ghost" id="listGames">Partidas</button>
+          <button type="button" class="tb-btn tb-btn-ghost" id="legacy" hidden>Recuperar folha antiga</button>
+          <button type="button" class="tb-btn tb-btn-ghost" id="exitAccount" hidden>Sair</button>
+        </div>
+        <div id="versions" hidden></div>
+      </section>
     </header>
 
     <!-- Folha de Papel do Bloco de Notas -->
@@ -90,7 +101,7 @@
         </section>
 
         <footer class="sheet-footer">
-          <span class="sheet-footer-note">Salvo automaticamente neste aparelho</span>
+          <span class="sheet-footer-note">Exporte o placar antes de fechar a aba</span>
           <button id="btnShareBottom" type="button" class="btn-primary-dark">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
@@ -137,14 +148,24 @@
       <div class="modal-header">
         <div>
           <h2 id="addPlayerModalTitle" class="modal-title">Adicionar Jogador</h2>
-          <p class="modal-subtitle">Escolha alguém do histórico ou cadastre uma nova pessoa</p>
+          <p class="modal-subtitle">Cada tabela tem uma única pontuação.</p>
         </div>
         <button id="btnCloseAddPlayerModal" type="button" aria-label="Fechar" class="modal-close-btn">×</button>
       </div>
 
-      <!-- Seção 1: Jogadores Salvos -->
+      <fieldset class="mode">
+        <legend class="field-label">Pessoas por tabela</legend>
+        <label><input type="radio" name="mode" id="single" checked> Individual</label>
+        <label><input type="radio" name="mode" id="pair"> Dupla</label>
+      </fieldset>
+      <div id="partnerWrap" hidden>
+        <label class="field-label" for="partner">Segunda pessoa da dupla</label>
+        <input id="partner" class="text-input" maxlength="14" placeholder="Nome da segunda pessoa" list="knownNames">
+        <datalist id="knownNames"></datalist>
+        <p class="modal-subtitle">Escolha ou cadastre a primeira pessoa abaixo.</p>
+      </div>
       <div class="section-head">
-        <span class="section-label">Jogadores Salvos</span>
+        <span class="section-label">Jogadores desta aba</span>
         <button id="btnToggleManageRoster" type="button" class="link-btn hidden">Gerenciar</button>
       </div>
 
@@ -192,7 +213,7 @@
         />
 
         <button id="btnSaveNewPlayer" type="button" class="btn btn-success btn-full">
-          Salvar e Adicionar à Folha
+          Adicionar à folha
         </button>
       </div>
     </div>
@@ -204,7 +225,7 @@
       <div class="modal-header">
         <div>
           <h2 id="playerEditTitle" class="modal-title">Editar Jogador</h2>
-          <p class="modal-subtitle">Alterações são salvas no seu histórico</p>
+          <p class="modal-subtitle">Fotos e perfis ficam só nesta aba</p>
         </div>
         <button id="btnClosePlayerEdit" type="button" aria-label="Fechar" class="modal-close-btn">×</button>
       </div>
@@ -230,15 +251,17 @@
         class="text-input"
       />
 
+      <label class="field-label" for="editPartner">Segunda pessoa (opcional)</label>
+      <input id="editPartner" maxlength="14" class="text-input" placeholder="Deixe em branco para individual">
       <button id="btnSavePlayerEdit" type="button" class="btn btn-success btn-full">
-        Salvar Alterações
+        Aplicar alterações
       </button>
 
       <!-- Atalho para trocar esta coluna por alguém do histórico -->
       <div id="editSwapSection" class="hidden">
         <div class="divider"></div>
         <div class="section-head">
-          <span class="section-label">Ou trocar por alguém salvo</span>
+          <span class="section-label">Ou trocar por alguém da lista</span>
         </div>
         <div id="editSwapRosterList" class="roster-grid" style="margin-bottom:0;"></div>
       </div>
@@ -274,7 +297,7 @@
     <div class="modal-card">
       <h2 id="confirmSheetTitle" class="modal-title" style="margin-bottom:8px;">Começar Nova Folha?</h2>
       <p style="font-size:0.86rem; color:var(--ui-muted); line-height:1.5; margin:0 0 18px;">
-        Apague apenas as pontuações mantendo os jogadores atuais, ou limpe a folha inteira (seu histórico de jogadores salvos será mantido).
+        Apague apenas as pontuações mantendo os jogadores atuais, ou limpe a folha inteira (a lista desta aba será mantida).
       </p>
       <div class="btn-stack">
         <button id="btnConfirmClearPoints" type="button" class="btn btn-danger btn-full">
@@ -334,6 +357,9 @@
   <!-- Toast de feedback -->
   <div id="appToast" class="app-toast" role="status" aria-live="polite"></div>
 
+  <script src="./assets/regras.js"></script>
   <script src="./assets/bozo.js"></script>
+  <!-- O adaptador SSO é carregado somente no domínio autorizado. -->
+  <script src="./assets/partidas.js"></script>
 </body>
 </html>
