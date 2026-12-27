@@ -2,7 +2,7 @@
    CONFIGURAÇÃO OFICIAL DAS 10 JOGADAS DO BOZÓ
    ===================================================================== */
 const BOZO_CELLS = [
-  // Linha 1: Ás | Fula | Quadra
+  // Linha 1: Ás | Full | Quadra
   {
     key: 'as', name: 'Ás (1)', guide: 'Ás', tip: 'Soma dos dados com face 1',
     options: [
@@ -12,7 +12,7 @@ const BOZO_CELLS = [
     ]
   },
   {
-    key: 'fula', name: 'Fula', guide: 'Fula', tip: 'Trinca + par (Full House)',
+    key: 'fula', name: 'Full', guide: 'Full', tip: 'Trinca + par (Full House)',
     options: [
       { label: 'X', value: 'X', isCross: true },
       { label: '10', value: '10' },
@@ -92,7 +92,7 @@ const BOZO_CELLS = [
 // Apenas dados de jogo. IDs de interface e fotos nunca entram na versão.
 function gameSnapshot(sheet) {
   if (!Array.isArray(sheet?.players) || sheet.players.length > 100) throw Error('Jogadores inválidos');
-  const players = sheet.players.map(({name, partner = "", scores}) => {
+  const players = sheet.players.map(({name, partner = "", scores, members, ink, font}) => {
     if (typeof name !== 'string' || !name.trim() || name.length > 14 ||
         !scores || typeof scores !== 'object' || Array.isArray(scores)) throw Error('Perfil inválido');
     const clean = {};
@@ -102,12 +102,21 @@ function gameSnapshot(sheet) {
       clean[key] = value;
     }
     if (typeof partner !== 'string' || partner.length > 14) throw Error('Dupla inválida');
-    return {name, ...(partner.trim() && {partner:partner.trim()}), scores:clean};
+    const people = members ?? [name,...(partner.trim()?[partner.trim()]:[])].map(name=>({name}));
+    if (!Array.isArray(people) || !people.length || people.length>32) throw Error('Equipe inválida');
+    const group = people.map(person=>{
+      if(typeof person.name!=='string'||!person.name.trim()||person.name.length>14) throw Error('Nome inválido');
+      return {name:person.name.trim(),font:fontOf(person.font),ink:inkOf(person.ink)};
+    });
+    return {name:group[0].name,partner:group[1]?.name||'',members:group,scores:clean,font:fontOf(font),ink:inkOf(ink)};
   });
-  return {players, penColor:['blue','red','black','green','graphite'].includes(sheet.penColor) ? sheet.penColor : 'blue',
+  return {players, turn:Number.isInteger(sheet.turn)&&sheet.turn>=0&&sheet.turn<players.length?sheet.turn:0,
+    round:Number.isSafeInteger(sheet.round)&&sheet.round>0?sheet.round:1, penColor:['blue','red','black','green','graphite'].includes(sheet.penColor) ? sheet.penColor : 'blue',
     showGuide:sheet.showGuide !== false};
 }
 if (typeof module !== 'undefined') module.exports = { gameSnapshot, BOZO_CELLS };
 globalThis.bozoSnapshot = gameSnapshot;
 
-function tableName(p) { return p.partner ? p.name+' & '+p.partner : p.name; }
+function tableName(p) { return p.members?.map(m=>m.name).join(' & ') || (p.partner ? p.name+' & '+p.partner : p.name); }
+function inkOf(value){return ['blue','red','black','green','graphite'].includes(value)?value:''}
+function fontOf(value){return ['Marck Script','Caveat','Inter'].includes(value)?value:'Marck Script'}

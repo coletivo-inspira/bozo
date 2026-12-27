@@ -15,6 +15,82 @@ function createAccount(config) {
   const legacyKey = 'bloco_de_bozo_sheet_v4';
   const free = 'Jogo livre · As jogadas ficam apenas nesta tela.';
   const pending = 'Há alterações sem salvar.';
+  let room, timer, syncing=false, again=false;
+  function setRoom(value){
+    room=value;
+    clearTimeout(timer);
+    el('livePanel').hidden=!room;
+    el('shareLive').hidden=!!room;
+    if(room) liveStatus(user?'Ao vivo':'Reconectando…');
+  }
+  function liveStatus(message){
+    if(room) el('liveText').textContent=message+' · Até '+new Date(room.until).toLocaleTimeString('pt-BR')+' · Código '+room.code;
+  }
+  async function startRoom(){
+    if(!state.players.length)return display('Crie uma tabela para compartilhar.');
+    if(!user)return login();
+    if(!confirm('Quem tiver o link verá nomes, jogadas e turnos por até 4 horas. Fotos e e-mails ficam de fora. Iniciar transmissão?'))return;
+    match ||= crypto.randomUUID();
+    hideList();
+    const id=match, version=revision;
+    const result=await request('?room=open',{match,sheet:gameSnapshot(state)});
+    if(!result.code || match!==id)throw Error();
+    setRoom(result);
+    if(version!==revision)scheduleSync();
+  }
+  function scheduleSync(){
+    if(!room||!user)return;
+    clearTimeout(timer);
+    timer=setTimeout(sync,350);
+  }
+  async function sync(){
+    if(syncing){again=true;return}
+    if(!room||!user)return;
+    const previous=room;
+    syncing=true;
+    try{
+      const r=await request('?room=sync',{match,code:room.code,sheet:gameSnapshot(state)});
+      if(previous!==room)return;
+      if(!r.synced){setRoom(null);display('Transmissão encerrada.');return}
+      liveStatus('Ao vivo');
+    }catch{
+      if(room===previous){
+        liveStatus(user?'Conexão interrompida. Tentando de novo':'Entre novamente para atualizar');
+        if(user)timer=setTimeout(sync,5000);
+      }
+    }finally{syncing=false;if(again){again=false;scheduleSync()}}
+  }
+  async function stopRoom(){
+    if(!room)return;
+    if(!user)return login();
+    await request('?room=close',{code:room.code});
+    setRoom(null);
+    display('Compartilhamento encerrado.');
+  }
+  async function watch(){
+    document.body.classList.add('viewing');
+    const line=el('watchStatus');
+    line.hidden=false;
+    line.textContent='Carregando placar…';
+    async function poll(){
+      try{
+        const res=await fetch(config.supabaseUrl+'/functions/v1/bozo-partidas?room=view',{
+          method:'POST',credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000),
+          headers:{'Content-Type':'application/json'},body:JSON.stringify({code:watchCode})
+        });
+        if(!res.ok && res.status!==400)throw Error();
+        const data=await res.json();
+        if(!data.sheet){
+          state=getDefaultSheetState();renderPlayers();
+          line.textContent='Código inválido ou transmissão encerrada.';return;
+        }
+        replace(data.sheet,null,false);
+        line.textContent='Somente leitura · Atualizado às '+new Date().toLocaleTimeString('pt-BR');
+      }catch{line.textContent='Sem atualização. Tentando reconectar…'}
+      setTimeout(poll,document.hidden?15000:4000);
+    }
+    await poll();
+  }
   function hideList() {
     el('versions').replaceChildren();
     el('versions').hidden = true;
@@ -24,6 +100,7 @@ function createAccount(config) {
     el('exitAccount').hidden = !user && !dirty && !roster.length;
     el('exitAccount').textContent = user ? 'Sair' : 'Descartar';
     if (!config.enabled || location.origin+location.pathname !== config.redirectUri) {
+      el('shareLive').hidden = true;
       el('saveGame').hidden = el('listGames').hidden = true;
       message = 'Jogo livre · Sem salvamento em conta. Exporte o placar antes de sair.';
     }
@@ -31,11 +108,13 @@ function createAccount(config) {
   }
   function expire() {
     clearTimeout(expiry);
+    if(room)liveStatus('Transmissão pausada. Entre para continuar');
     user = null;
     hideList();
     display('Sessão encerrada. Entre novamente para acessar suas partidas.');
   }
   function replace(sheet, id, changed) {
+    if(room)throw Error('Encerre a transmissão primeiro');
     const clean = gameSnapshot(sheet);
     state = {...clean, players: clean.players.map(p => ({...createSheetPlayer(p), scores:p.scores}))};
     match = id;
@@ -51,12 +130,15 @@ function createAccount(config) {
     if (!raw) return;
     sessionStorage.removeItem(draftKey);
     const draft = JSON.parse(raw);
-    if (draft.until > Date.now() && !dirty) replace(draft.sheet,draft.match,true);
+    if (draft.until > Date.now() && !dirty) {
+      replace(draft.sheet,draft.match,true);
+      if(draft.room && Date.parse(draft.room.until)>Date.now())setRoom(draft.room);
+    }
   }
   async function login() {
     if (!auth) return status('Login temporariamente indisponível. Exporte o placar antes de sair.');
     if (!confirm('Entrar pelo Coletivo Inspira? Para voltar ao jogo, nomes e pontos ficarão temporariamente nesta aba. Fotos e a lista de perfis serão perdidas. Nada será enviado ao histórico até você tocar em Salvar versão.')) return;
-    sessionStorage.setItem(draftKey, JSON.stringify({sheet:gameSnapshot(state),match,until:Date.now()+900000}));
+    sessionStorage.setItem(draftKey, JSON.stringify({sheet:gameSnapshot(state),match,room,until:Date.now()+900000}));
     redirecting = true;
     try { await auth.signIn({method:'google'}); }
     catch (error) { redirecting = false; sessionStorage.removeItem(draftKey); throw error; }
@@ -89,6 +171,7 @@ function createAccount(config) {
     display(dirty ? 'Versão anterior salva. Há novas alterações.' : 'Versão salva. As anteriores continuam disponíveis.');
   }
   async function list(offset = 0) {
+    if(room)return display('Encerre a transmissão antes de abrir outra partida.');
     if (!user) return login();
     const entries = await request('?offset='+offset);
     const panel = el('versions');
@@ -119,11 +202,25 @@ function createAccount(config) {
     busy = true;
     try { await action(); }
     catch (err) {
-      if (err.message !== 'session') display('Não foi possível concluir. O placar continua aberto. Tente novamente.');
+      if(room && err.message==='Encerre a transmissão primeiro')display(err.message);
+      else if (err.message !== 'session') display('Não foi possível concluir. O placar continua aberto. Tente novamente.');
     }
     finally { busy = false; }
   }
   async function start() {
+    if(watching)return watch();
+    el('shareLive').onclick=()=>run(startRoom);
+    el('stopLive').onclick=()=>run(stopRoom);
+    el('copyLive').onclick=async()=>{
+      const url=config.redirectUri+'#placar='+room.code;
+      try{await navigator.clipboard.writeText(url);showToast('Link copiado.')}catch{prompt('Copie o link',url)}
+    };
+    el('watch').onclick=()=>{
+      const code=prompt('Cole o código ou o link do placar')?.trim().split('#placar=').pop();
+      if(!code)return;
+      if(!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(code))return showToast('Código inválido.');
+      window.open(config.redirectUri+'#placar='+code,'_blank','noopener,noreferrer');
+    };
     window.addEventListener('beforeunload', event => {
       if (!dirty || redirecting) return;
       event.preventDefault();
@@ -145,6 +242,7 @@ function createAccount(config) {
     el('saveGame').onclick = () => run(save);
     el('listGames').onclick = () => run(() => el('versions').hidden ? list() : hideList());
     el('exitAccount').onclick = () => run(async () => {
+      if(room)return display('Encerre a transmissão antes de sair.');
       if (!confirm('Limpar este placar e a lista desta aba? Alterações sem salvar serão perdidas. As versões da conta serão mantidas.')) return;
       expire();
       roster = [];
@@ -167,10 +265,11 @@ function createAccount(config) {
       const session = await auth.handleCallback();
       if (!session) return display(dirty ? pending : free);
       user = session.user;
+      if(room)scheduleSync();
       expiry = setTimeout(expire,Math.max(0,session.expiresAt*1000-Date.now()));
       display(dirty ? pending : 'Escolha uma partida ou salve uma nova versão.');
     });
   }
-  return {start, newGame(){ match = null; }, changed(){ dirty = true; revision++; display(pending); }};
+  return {start, isLive(){return !!room}, newGame(){ match = null; }, changed(){ scheduleSync(); dirty = true; revision++; display(pending); }};
 }
 const account = createAccount(bozoConfig);
