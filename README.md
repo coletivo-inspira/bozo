@@ -49,19 +49,18 @@ No Bozó não existe pontuação aleatória: cada casa aceita apenas valores fix
 
 ---
 
-## Arquitetura e stack
-
-O projeto segue uma abordagem **estática, leve e sem etapa de build**, rodando em um único arquivo HTML com tudo integrado:
-- **HTML5 + CSS3 + JavaScript puro** (sem frameworks ou dependências externas de JS).
-- **Google Fonts:** `Marck Script`, `Caveat` e `Inter`.
-- **HTML5 Canvas API:** renderização do placar final em PNG 2x retina.
-- **LocalStorage:** persistência local do estado da partida, cor da caneta, gabarito e histórico de jogadores com avatares.
-- **Mobile-first:** interface pensada para uso no celular durante a partida, com modais isolados no `<body>` e empilhamento (`z-index`) ajustado para Safari/iOS.
-
----
-
 ## Como usar
 
-1. Clone o repositório ou baixe o arquivo HTML:
-   ```bash
-   git clone [https://github.com/SEU-USUARIO/SEU-REPOSITORIO.git](https://github.com/SEU-USUARIO/SEU-REPOSITORIO.git)
+[Abra o marcador](https://coletivo-inspira.github.io/bozo/) e adicione os jogadores. Toque em uma casa para marcar pontos ou um X. Use o menu de compartilhamento para gerar o PNG ou copiar o resumo.
+
+Uma pessoa controla o placar no celular. Nomes, fotos e jogadas ficam no armazenamento local do navegador. Para retomar, use o mesmo endereço, navegador e aparelho. Limpar os dados do site apaga as partidas e perfis. As fontes são carregadas do Google Fonts.
+
+## Desenvolvimento
+
+Abra index.html em um servidor estático na raiz do projeto. Não há compilação. O arquivo assets/bozo.css define o papel e os controles. O arquivo assets/bozo.js contém regras, persistência e exportação.
+
+Para verificar uma alteração, adicione dois jogadores, marque pontos e um X, recarregue e compare os totais com o resumo e a imagem. Verifique também se limpar pontos preserva os jogadores.
+
+## Publicação
+
+O GitHub Pages serve a raiz da branch main. Mantenha os caminhos relativos para que os arquivos carreguem em /bozo/.
