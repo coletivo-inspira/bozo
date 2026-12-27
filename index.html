@@ -15,7 +15,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="./assets/bozo.css" />
+  <link rel="stylesheet" href="./assets/bozo.css?v=mesa1" />
 </head>
 <body data-pen="blue">
 
@@ -50,7 +50,7 @@
       <!-- Botões de ação -->
       <div class="toolbar-actions">
         <button id="btnAddPlayer" type="button" class="tb-btn tb-btn-light">
-          <span>+ Jogador</span>
+          <span>+ Tabela</span>
         </button>
 
         <button id="btnToggleGuide" type="button" aria-pressed="true" class="tb-btn tb-btn-ghost">
@@ -64,7 +64,7 @@
             <polyline points="16 6 12 2 8 6"></polyline>
             <line x1="12" y1="2" x2="12" y2="15"></line>
           </svg>
-          <span>Finalizar</span>
+          <span>Exportar</span>
         </button>
 
         <button id="btnClearSheet" type="button" class="tb-btn tb-btn-red">
@@ -76,9 +76,12 @@
         <div>
           <button type="button" class="tb-btn tb-btn-light" id="saveGame">Entrar para salvar</button>
           <button type="button" class="tb-btn tb-btn-ghost" id="listGames">Partidas</button>
+          <button type="button" class="tb-btn tb-btn-ghost" id="shareLive">Compartilhar ao vivo</button>
+          <button type="button" class="tb-btn tb-btn-ghost" id="watch">Ver por código</button>
           <button type="button" class="tb-btn tb-btn-ghost" id="legacy" hidden>Recuperar folha antiga</button>
           <button type="button" class="tb-btn tb-btn-ghost" id="exitAccount" hidden>Sair</button>
         </div>
+        <div id="livePanel" hidden><span id="liveText" role="status"></span><button class="tb-btn tb-btn-light" id="copyLive">Copiar link</button><button class="tb-btn tb-btn-ghost" id="stopLive">Encerrar</button></div>
         <div id="versions" hidden></div>
       </section>
     </header>
@@ -93,9 +96,15 @@
             <span class="sheet-title">NOTAS · BOZÓ</span>
             <span id="gameCompleteBadge" class="complete-badge hidden">Partida completa!</span>
           </div>
-          <span class="sheet-subtitle">Toque nas casas para marcar ou na foto para editar</span>
+          <button class="paper-btn" id="help">Como jogar?</button>
+        </div>
+        <div id="turnBar" hidden>
+          <div id="turnInfo" aria-live="polite"></div>
+          <button class="paper-btn" id="order">Ordem</button>
+          <button class="btn btn-dark" id="nextTurn">Próximo →</button>
         </div>
 
+        <div id="watchStatus" role="status" hidden></div>
         <section id="playersContainer" class="players-grid">
           <!-- Renderizado via JavaScript -->
         </section>
@@ -108,7 +117,7 @@
               <circle cx="8.5" cy="8.5" r="1.5"></circle>
               <polyline points="21 15 16 10 5 21"></polyline>
             </svg>
-            Finalizar &amp; Compartilhar Placar
+            Exportar placar
           </button>
         </footer>
       </div>
@@ -142,132 +151,27 @@
     </div>
   </div>
 
-  <!-- 2. Modal Adicionar Jogador (Histórico Salvo + Criar Novo) -->
-  <div id="addPlayerModal" class="app-modal" role="dialog" aria-modal="true" aria-labelledby="addPlayerModalTitle">
-    <div class="modal-card wide">
-      <div class="modal-header">
-        <div>
-          <h2 id="addPlayerModalTitle" class="modal-title">Adicionar Jogador</h2>
-          <p class="modal-subtitle">Cada tabela tem uma única pontuação.</p>
-        </div>
-        <button id="btnCloseAddPlayerModal" type="button" aria-label="Fechar" class="modal-close-btn">×</button>
-      </div>
-
-      <fieldset class="mode">
-        <legend class="field-label">Pessoas por tabela</legend>
-        <label><input type="radio" name="mode" id="single" checked> Individual</label>
-        <label><input type="radio" name="mode" id="pair"> Dupla</label>
-      </fieldset>
-      <div id="partnerWrap" hidden>
-        <label class="field-label" for="partner">Segunda pessoa da dupla</label>
-        <input id="partner" class="text-input" maxlength="14" placeholder="Nome da segunda pessoa" list="knownNames">
-        <datalist id="knownNames"></datalist>
-        <p class="modal-subtitle">Escolha ou cadastre a primeira pessoa abaixo.</p>
-      </div>
-      <div class="section-head">
-        <span class="section-label">Jogadores desta aba</span>
-        <button id="btnToggleManageRoster" type="button" class="link-btn hidden">Gerenciar</button>
-      </div>
-
-      <div id="rosterListContainer"></div>
-
-      <div class="divider"></div>
-
-      <!-- Seção 2: Criar Novo Jogador -->
-      <div id="newPlayerToggleWrap">
-        <button id="btnShowNewPlayerForm" type="button" class="btn btn-dark btn-full">
-          + Criar Novo Jogador
-        </button>
-      </div>
-
-      <div id="newPlayerFormWrap" class="hidden">
-        <div class="section-head">
-          <span class="section-label">Novo Jogador</span>
-          <button id="btnCancelNewPlayerForm" type="button" class="link-btn">Cancelar</button>
-        </div>
-
-        <div class="avatar-upload-row">
-          <div id="newPlayerAvatarPreview" class="avatar-preview-lg">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-              <circle cx="12" cy="13" r="4"></circle>
-            </svg>
-          </div>
-          <div class="btn-stack" style="flex:1;">
-            <button id="btnChooseNewAvatar" type="button" class="btn btn-outline btn-sm">
-              Escolher / Tirar Foto
-            </button>
-            <button id="btnRemoveNewAvatar" type="button" class="btn btn-danger-soft btn-sm hidden">
-              Remover Foto
-            </button>
-          </div>
-        </div>
-
-        <label for="newPlayerNameInput" class="field-label">Nome ou Apelido</label>
-        <input
-          id="newPlayerNameInput"
-          type="text"
-          maxlength="14"
-          placeholder="Ex: Ana, Pedro, F..."
-          class="text-input"
-        />
-
-        <button id="btnSaveNewPlayer" type="button" class="btn btn-success btn-full">
-          Adicionar à folha
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 3. Modal Editar Jogador da Folha (Nome, Foto ou Trocar pelo Histórico) -->
-  <div id="playerEditModal" class="app-modal" role="dialog" aria-modal="true" aria-labelledby="playerEditTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div>
-          <h2 id="playerEditTitle" class="modal-title">Editar Jogador</h2>
-          <p class="modal-subtitle">Fotos e perfis ficam só nesta aba</p>
-        </div>
-        <button id="btnClosePlayerEdit" type="button" aria-label="Fechar" class="modal-close-btn">×</button>
-      </div>
-
-      <div class="avatar-upload-row">
-        <div id="playerEditAvatarPreview" class="avatar-preview-lg"></div>
-        <div class="btn-stack" style="flex:1;">
-          <button id="btnChooseEditAvatar" type="button" class="btn btn-dark btn-sm">
-            Escolher / Tirar Foto
-          </button>
-          <button id="btnRemoveEditAvatar" type="button" class="btn btn-danger-soft btn-sm hidden">
-            Remover Foto
-          </button>
-        </div>
-      </div>
-
-      <label for="playerEditNameInput" class="field-label">Nome ou Inicial</label>
-      <input
-        id="playerEditNameInput"
-        type="text"
-        maxlength="14"
-        placeholder="Ex: F, João, Ana..."
-        class="text-input"
-      />
-
-      <label class="field-label" for="editPartner">Segunda pessoa (opcional)</label>
-      <input id="editPartner" maxlength="14" class="text-input" placeholder="Deixe em branco para individual">
-      <button id="btnSavePlayerEdit" type="button" class="btn btn-success btn-full">
-        Aplicar alterações
-      </button>
-
-      <!-- Atalho para trocar esta coluna por alguém do histórico -->
-      <div id="editSwapSection" class="hidden">
-        <div class="divider"></div>
-        <div class="section-head">
-          <span class="section-label">Ou trocar por alguém da lista</span>
-        </div>
-        <div id="editSwapRosterList" class="roster-grid" style="margin-bottom:0;"></div>
-      </div>
-    </div>
-  </div>
-
+  <dialog id="editor" aria-labelledby="editTitle">
+    <form id="teamForm">
+      <h2 id="editTitle">Nova tabela</h2>
+      <p>Uma pessoa ou uma equipe compartilha os pontos desta tabela.</p>
+      <div id="people"></div>
+      <datalist id="names"></datalist>
+      <button type="button" class="btn btn-outline btn-full" id="more">+ Pessoa na mesma tabela</button>
+      <div class="edit-actions"><button type="button" class="btn btn-secondary" id="cancelTeam">Cancelar</button><button class="btn btn-dark" id="commitTeam">Adicionar tabela</button></div>
+      <button type="button" class="btn btn-danger-soft btn-full" id="removeTeam">Excluir tabela</button>
+    </form>
+  </dialog>
+  <dialog id="orderBox"><h2>Ordem das jogadas</h2><p>Mova as tabelas para definir a sequência.</p><div id="orderRows"></div><form method="dialog"><button class="btn btn-dark btn-full">Concluir</button></form></dialog>
+  <dialog id="helpBox"><h2>Como jogar Bozó</h2>
+    <p>Nesta versão, cada pessoa ou equipe tem uma tabela. Ganha quem somar mais pontos ao preencher as dez casas.</p>
+    <h3>Na sua vez</h3><p>Lance cinco dados até três vezes. A cada lançamento, separe os que quiser manter e role os outros. Escolha uma casa livre e toque nela para anotar. Se não puder ou não quiser pontuar, marque X em uma casa livre. Ela vale zero.</p>
+    <p>Toque em <b>Próximo</b> para passar a vez. Depois da última tabela, começa outra rodada. Para corrigir uma jogada, toque novamente na casa.</p>
+    <h3>Quanto vale cada jogada?</h3><p>Do Ás à Sena, some apenas os dados da face escolhida. Três dados com a face 4 valem 12 na Quadra.</p>
+    <p>Uma combinação <b>de boca</b> sai no primeiro lançamento e vale o segundo valor indicado.</p>
+    <ul><li><b>Full</b> · trinca e par, 10 ou 15.</li><li><b>Seguida</b> · de 1 a 5 ou de 2 a 6, 20 ou 25.</li><li><b>Quadrada</b> · quatro iguais, 30 ou 35.</li><li><b>General</b> · cinco iguais, 40 ou 50.</li></ul>
+    <form method="dialog"><button class="btn btn-dark btn-full">Voltar ao jogo</button></form>
+  </dialog>
   <!-- 4. Modal Confirmar Exclusão de Jogador da Folha -->
   <div id="confirmDeletePlayerModal" class="app-modal" role="dialog" aria-modal="true" aria-labelledby="confirmDeletePlayerTitle">
     <div class="modal-card">
@@ -276,18 +180,6 @@
       <div class="btn-row-2">
         <button id="btnCancelDeletePlayer" type="button" class="btn btn-outline">Cancelar</button>
         <button id="btnConfirmDeletePlayer" type="button" class="btn btn-danger">Excluir Placar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 5. Modal Confirmar Exclusão de Perfil do Histórico -->
-  <div id="confirmDeleteRosterModal" class="app-modal" role="dialog" aria-modal="true" aria-labelledby="confirmDeleteRosterTitle">
-    <div class="modal-card">
-      <h2 id="confirmDeleteRosterTitle" class="modal-title" style="margin-bottom:8px;">Remover do Histórico?</h2>
-      <p id="confirmDeleteRosterDesc" style="font-size:0.86rem; color:var(--ui-muted); line-height:1.5; margin:0 0 18px;"></p>
-      <div class="btn-row-2">
-        <button id="btnCancelDeleteRoster" type="button" class="btn btn-outline">Cancelar</button>
-        <button id="btnConfirmDeleteRoster" type="button" class="btn btn-danger">Apagar Perfil</button>
       </div>
     </div>
   </div>
@@ -357,9 +249,10 @@
   <!-- Toast de feedback -->
   <div id="appToast" class="app-toast" role="status" aria-live="polite"></div>
 
-  <script src="./assets/regras.js"></script>
-  <script src="./assets/bozo.js"></script>
+  <script src="./assets/regras.js?v=mesa1"></script>
+  <script src="./assets/mesa.js?v=mesa1"></script>
+  <script src="./assets/bozo.js?v=mesa1"></script>
   <!-- O adaptador SSO é carregado somente no domínio autorizado. -->
-  <script src="./assets/partidas.js?v=9fc2a210"></script>
+  <script src="./assets/partidas.js?v=mesa1"></script>
 </body>
 </html>
